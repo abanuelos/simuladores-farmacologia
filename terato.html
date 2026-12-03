@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light">
+<title>Detectives de teratógenos · Juego tema complementario</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#898781;--border:rgba(11,11,11,.14);--good:#006300;--good-bg:#e8f3e8;--bad:#b02f2f;--bad-bg:#fbeaea;--accent:#0b2545;--on:#fff;--gold:#a07d10;--teal:#1e6e6e;--chip:#eef1f5}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 56px}
+.kicker{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:0 0 6px}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px}h2{font-size:20px;margin:0 0 4px}.lead{color:var(--ink2);margin:0 0 16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.steps{display:flex;gap:6px;flex:1;min-width:200px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--border)}.steps i.on{background:var(--teal)}.steps i.cur{background:var(--gold)}
+.score{font-weight:700;color:var(--accent)}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--chip);color:var(--ink);border-radius:10px;padding:10px 14px;text-align:left;transition:transform .08s}
+button:hover:not(:disabled){border-color:var(--accent)}button:active:not(:disabled){transform:scale(.98)}
+button.pri{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700;text-align:center}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opts{display:grid;gap:8px;margin-top:12px}.opts.two{grid-template-columns:1fr 1fr}@media(max-width:520px){.opts.two{grid-template-columns:1fr}}
+.ok{background:var(--good-bg)!important;border-color:var(--good)!important;color:var(--good)}.no{background:var(--bad-bg)!important;border-color:var(--bad)!important;color:var(--bad)}
+.fb{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:15px}.fb.ok{border:1px solid var(--good)}.fb.no{border:1px solid var(--bad)}
+.case{font-size:18px;margin:8px 0 0}.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);background:var(--chip);border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.big{font-size:44px;font-weight:800;color:var(--accent);line-height:1}.hearts{letter-spacing:2px}.hp{display:inline-flex;gap:3px;margin-left:8px;vertical-align:middle}.hp i{width:18px;height:10px;border-radius:2px;background:var(--border)}.hp i.on{background:var(--good)}.hp i.low{background:var(--bad)}.small{font-size:13px;color:var(--muted)}
+.opt b{display:inline-block;min-width:1.4em;color:var(--gold)}
+.timer{height:6px;border-radius:3px;background:var(--border);overflow:hidden;margin-top:12px}.timer i{display:block;height:100%;background:var(--gold);width:100%}
+</style></head><body><div class="wrap">
+<p class="kicker">Farmacología Básica · Grupo 5PM6 · Teratogenicidad</p>
+<h1>Detectives de teratógenos</h1>
+<p class="lead">Dos rondas para reafirmar el tema: reconoce al teratógeno por el daño que produce y aplica las letras A a X del cuadro básico con criterio clínico.</p>
+<div class="bar"><div class="steps" id="steps"></div><div class="score">Puntos: <span id="pts">0</span> · <span class="hearts" id="lives"></span><span class="hp" id="hp" title="Barra de vida"></span></div></div>
+<div id="app"><div class="card"><p>Cargando…</p></div></div>
+</div>
+<script>
+window.addEventListener('error',function(e){var d=document.createElement('div');d.style.cssText='background:#fbeaea;color:#b02f2f;padding:10px;margin:8px 0;border:1px solid #b02f2f;border-radius:8px;font:14px system-ui';d.textContent='Error en la página: '+e.message+' (línea '+e.lineno+')';document.body.insertBefore(d,document.body.firstChild)});
+const $=s=>document.querySelector(s),app=$('#app');
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let pts=0,lives=3,hp=5,round=0,streak=0,best=0;
+const NAMES=['¿Qué teratógeno es?','Letras y decisiones'];
+function health(){return (lives-1)*5+hp}
+function hud(){$('#pts').textContent=pts;$('#lives').textContent='♥'.repeat(Math.max(lives,0))+'♡'.repeat(Math.max(3-lives,0));$('#hp').innerHTML=[1,2,3,4,5].map(n=>`<i class="${n<=hp?(hp<=2?'low':'on'):''}"></i>`).join('');$('#steps').innerHTML=NAMES.map((_,i)=>`<i class="${i<round?'on':i==round?'cur':''}"></i>`).join('')}
+function reg(ok,base){if(ok){streak++;best=Math.max(best,streak);const bonus=streak>=3?5:0;pts+=base+bonus;if(streak%3==0&&hp<5)hp++;return bonus}streak=0;hp--;if(hp<=0){lives--;hp=5}return 0}
+function intro(){app.innerHTML=`<div class="card"><h2>Reglas</h2><p>Cada acierto suma puntos; tres aciertos seguidos dan +5 de bono por racha. Tienes 3 vidas (♥) y una barra de vida que resiste 5 errores: cada error le quita 1 punto y rompe la racha. Cada 3 aciertos seguidos recuperas 1 punto de la barra. Si la barra se vacía pierdes una vida y se llena de nuevo. Con las 3 vidas perdidas termina la partida.</p><button class="pri" id="go">Empezar</button></div>`;$('#go').onclick=r1;hud()}
+function end(msg){app.innerHTML=`<div class="card" style="text-align:center"><p class="kicker">Resultado</p><div class="big">${pts}</div><p class="lead">${msg}</p><p class="small">Mejor racha: ${best}</p><button class="pri" id="again">Jugar de nuevo</button></div>`;$('#again').onclick=()=>{pts=0;lives=3;hp=5;round=0;streak=0;best=0;intro()}}
+function over(){end('Te quedaste sin vidas. Repasa las diapositivas del tema e inténtalo otra vez.')}
+function next(){round++;hud();[r1,r2,fin][round]()}
+function fin(){end((health()>=12?'Excelente: ya reconoces los teratógenos y lees las letras con criterio.':health()>=6?'Buen trabajo. Repasa los puntos donde fallaste.':'Pasaste por poco. Vuelve a las diapositivas y repite.')+' Vidas restantes: '+lives)}
+/* Motor genérico de preguntas */
+function quiz(o){const q=sh(o.items).slice(0,o.n||o.items.length);let i=0;
+function show(){const it=q[i];const opts=o.opts?o.opts.map((t,k)=>({t,k})):sh(it.o.map((t,k)=>({t,k:k==0?0:1})));
+ const correct=o.opts?it.c:0;
+ app.innerHTML=`<div class="card"><p class="kicker">${o.kick} · ${i+1}/${q.length}</p><h2>${o.title}</h2>${o.legend?`<p class="small">${o.legend}</p>`:''}${it.tag?`<span class="tag">${it.tag}</span>`:''}<p class="case">${it.t}</p><div class="opts ${o.two?'two':''}">${opts.map((x,j)=>`<button class="opt" data-j="${j}">${o.letters?`<b>${o.letters[x.k]}</b>`:''}${x.t}</button>`).join('')}</div><div id="fb"></div></div>`;
+ const bs=app.querySelectorAll('[data-j]');
+ bs.forEach((b,j)=>b.onclick=()=>{bs.forEach(x=>x.disabled=true);const ok=opts[j].k===correct;const bonus=reg(ok,o.pts);b.classList.add(ok?'ok':'no');if(!ok)bs[opts.findIndex(x=>x.k===correct)].classList.add('ok');hud();
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?`Correcto (+${o.pts+bonus}${bonus?', racha':''}). `:'No. '}${it.e}</div><p><button class="pri" id="nx">${i==q.length-1?o.last:'Continuar'}</button></p>`;
+  $('#nx').onclick=()=>{if(lives<=0)return over();i++;i<q.length?show():next()}})}
+show()}
+/* R1 */
+function r1(){quiz({kick:'Ronda 1 de 2',title:'¿Qué teratógeno es?',legend:'Pista: piensa en <b>el momento de la exposición</b> y en <b>el órgano dañado</b>.',pts:10,two:true,opts:['Talidomida','Retinoides','Valproato','Warfarina','IECA o ARA II','Alcohol'],last:'Siguiente ronda',n:10,items:[
+{t:'Recién nacido con focomelia; la madre tomó un sedante entre las semanas 4 y 6 tras la concepción.',c:0,e:'Talidomida: daño de extremidades con exposición en la organogénesis, incluso con una sola dosis.'},
+{t:'Niño con microtia, defectos cardiacos y del timo; la madre usó isotretinoína por acné.',c:1,e:'Retinoides: embriopatía craneofacial, cardiaca y del sistema nervioso central.'},
+{t:'Recién nacido con espina bífida; la madre es epiléptica y estaba en tratamiento.',c:2,e:'Valproato: defectos del tubo neural (1 a 2 %); se prefiere lamotrigina o levetiracetam.'},
+{t:'Hipoplasia nasal y puntos calcificados en las epífisis tras un anticoagulante oral en las semanas 6 a 12.',c:3,e:'Warfarina: embriopatía warfarínica; cruza la placenta, a diferencia de la heparina.'},
+{t:'Ecografía de 28 semanas: oligohidramnios y riñones anormales; la madre es hipertensa y toma enalapril.',c:4,e:'IECA y ARA II: fetotoxicidad en el segundo y tercer trimestre.'},
+{t:'Fisuras palpebrales cortas, surco nasolabial liso, labio superior delgado y microcefalia.',c:5,e:'Alcohol: espectro del alcoholismo fetal; no se conoce una dosis segura.'},
+{t:'Fármaco cuya tragedia llevó a exigir estudios de seguridad en el embarazo y a crear sistemas de farmacovigilancia.',c:0,e:'Talidomida: más de 10 000 niños con defectos de extremidades.'},
+{t:'Su metabolito persiste hasta 3 años en el organismo, por lo que exige anticoncepción prolongada (acitretina).',c:1,e:'Retinoides: la acitretina se convierte en etretinato, que se elimina muy lentamente.'},
+{t:'Además de defectos del tubo neural y cardiacos, los hijos expuestos tienen menor coeficiente intelectual.',c:2,e:'Valproato: riesgo neuroconductual además del estructural.'},
+{t:'Antihipertensivos que causan hipoplasia pulmonar y contracturas del feto si se usan en el segundo o tercer trimestre.',c:4,e:'IECA y ARA II: se cambian por metildopa, labetalol o nifedipino.'}]})}
+/* R2 */
+function r2(){quiz({kick:'Ronda 2 de 2',title:'Letras y decisiones',legend:'Pista: la letra del cuadro básico es una alerta inicial, no un veredicto.',pts:15,last:'Ver resultado',n:8,items:[
+{tag:'Categorías',t:'¿Qué significa la categoría X?',o:['El riesgo fetal es claramente mayor que el beneficio: contraindicado','No hay estudios en animales','Es el fármaco más seguro','Solo se usa en el primer trimestre'],e:'La X es la más restrictiva; la A es la de menor riesgo documentado.'},
+{tag:'México',t:'¿Dónde aparecen hoy las letras A a X en México?',o:['En el campo “Riesgo en el embarazo” de las fichas del Compendio Nacional de Insumos y de los cuadros básicos','Solo en la receta médica','Únicamente en las guías de otros países','En la NOM-220 de farmacovigilancia'],e:'Cada ficha lleva una letra junto a las indicaciones y contraindicaciones.'},
+{tag:'FDA',t:'¿Por qué la FDA abandonó las letras con la regla PLLR?',o:['Se leían como una calificación y no distinguían dosis ni trimestre','Porque todos los fármacos resultaron seguros','Porque se prohibió la talidomida','Porque ya no hay estudios en animales'],e:'La FDA pasó a un resumen narrativo; México conserva las letras en sus fichas.'},
+{tag:'Criterio',t:'Lamotrigina aparece con C y levetiracetam con D en el cuadro básico. ¿Qué conclusión es correcta?',o:['La letra no basta: siguen siendo primera opción en el embarazo','Están prohibidos','Son más peligrosos que el valproato','No deben usarse nunca en mujeres en edad fértil'],e:'La letra es una alerta; el valproato (X) conlleva un riesgo teratogénico claramente mayor.'},
+{tag:'Criterio',t:'La enoxaparina aparece con C en una ficha y con D en otra. ¿Qué enseña esto?',o:['La letra depende de la ficha o la presentación y no sustituye el juicio clínico','Que una de las fichas es falsa','Que la enoxaparina es teratogénica','Que solo la D es confiable'],e:'Por eso se complementa con la evidencia, la dosis y el trimestre.'},
+{tag:'Ventanas',t:'¿Qué ocurre con una exposición durante las primeras 2 semanas tras la concepción?',o:['Suele producir pérdida del embrión o ningún efecto (todo o nada)','Siempre causa malformaciones mayores','Solo causa retraso mental','Es el período de mayor riesgo para el corazón'],e:'La organogénesis (semanas 3 a 8) es la de mayor riesgo de malformaciones.'},
+{tag:'Anticoagulación',t:'¿Cuál es el anticoagulante de elección en el embarazo y por qué?',o:['Heparina de bajo peso molecular, porque no cruza la placenta','Warfarina, porque cruza la placenta','Un anticoagulante oral directo','Ninguno: están todos contraindicados'],e:'La warfarina se reserva a casos especiales, como las prótesis mecánicas, con cardiología y hematología.'},
+{tag:'Prevención',t:'¿Cuándo debe iniciarse el ácido fólico para prevenir defectos del tubo neural?',o:['Al menos un mes antes de la concepción y hasta la semana 12','Solo en el tercer trimestre','Hasta que se confirme el sexo del bebé','No es necesario si la dieta es buena'],e:'La dosis habitual es de 400 microgramos al día; mayor si hay antecedentes o antiepilépticos.'}]})}
+intro();
+</script></body></html>
+
+</body></html>
