@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guía de estudio · Unidad III</title>
+<style>
+:root{--navy:#0B2545;--teal:#1E6E6E;--gold:#C9A227;--bg:#F4F6F8;--card:#fff;--ink:#1d2733;--mut:#5b6b7c;--line:#d9e0e7}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10161d;--card:#18212b;--ink:#e6ebf0;--mut:#9fb0c1;--line:#2b3946;--navy:#9cc0f0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Calibri,Carlito,"Segoe UI",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 60px}
+.kick{font:700 12px inherit;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+h1{font-size:30px;margin:4px 0 6px;color:var(--navy)}.lead{color:var(--mut);margin:0 0 22px}
+.grid{display:grid;gap:14px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--teal);border-radius:14px;padding:16px 18px}
+a.card:hover{border-left-color:var(--gold)}
+.num{font:700 14px inherit;color:var(--teal)}.t{font-size:21px;font-weight:700;color:var(--navy)}.s{color:var(--mut);font-size:15.5px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px;color:var(--mut);gap:10px}
+.bar{height:7px;flex:1;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);width:0}
+.how{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:16px}
+.how li{margin:4px 0}
+</style></head><body><div class="wrap">
+<div class="kick">Farmacología Básica · Grupo 5PM6</div>
+<h1>Guía de estudio · Unidad III</h1>
+<p class="lead">Toxicología. Cinco guías interactivas, una por tema, con preguntas de opción múltiple y un caso clínico en cada una.</p>
+<div class="grid" id="g"></div>
+<div class="how"><b>Cómo funciona</b><ul>
+<li>Elige una opción: si te equivocas, verás por qué no es y podrás intentar otra.</li>
+<li>Al acertar, verás por qué es correcta y por qué las demás no.</li>
+<li>Tu avance se guarda en este navegador. Al final verás qué repasar.</li></ul></div>
+</div><script>
+const C=[{"n": "3.1", "t": "Aspectos generales", "s": "Efecto secundario y colateral · Efecto adverso (RAM, tipos A–F, Naranjo)", "N": 34, "f": "guia-3-1.html"}, {"n": "3.2", "t": "Toxicología clínica", "s": "Factores del paciente y del fármaco · Hipersensibilidad e idiosincrasia · Acumulación, tolerancia y taquifilaxia", "N": 36, "f": "guia-3-2.html"}, {"n": "3.3", "t": "Toxicidad de fármacos", "s": "Hepato, nefro, oto y neurotoxicidad · Toxíndromes", "N": 42, "f": "guia-3-3.html"}, {"n": "3.4", "t": "Farmacodependencia", "s": "Dependencia · Etanol · Opioides · Tabaco · Anfetaminas", "N": 41, "f": "guia-3-4.html"}, {"n": "3.5", "t": "Antídotos y tratamientos", "s": "OMS · Farmacovigilancia · Manejo de intoxicaciones · Carbón activado", "N": 41, "f": "guia-3-5.html"}];
+const g=document.getElementById('g');
+C.forEach(c=>{let dn=0,ok=0;try{const r=JSON.parse(localStorage.getItem('guia-u3-'+c.n)||'null');if(r&&r.ans)Object.values(r.ans).forEach(a=>{if(a.done){dn++;if(!a.tried.length)ok++}})}catch(e){}
+ const a=document.createElement('a');a.className='card';a.href=c.f;
+ a.innerHTML='<span class="num">'+c.n+'</span><div class="t">'+c.t+'</div><div class="s">'+c.s+'</div><div class="meta"><span>'+c.N+' preguntas · 1 caso clínico</span><div class="bar"><i style="width:'+(dn/c.N*100)+'%"></i></div><span>'+(dn?dn+'/'+c.N+(ok?' · '+ok+' a la primera':''):'Sin empezar')+'</span></div>';
+ g.appendChild(a)});
+</script></body></html>
+</body></html>
